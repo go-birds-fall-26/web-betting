@@ -43,4 +43,24 @@ async function upsertEvent(event, client = pool) {
     return result.rows[0];
 }
 
-module.exports = { getUpcomingEvents, upsertEvent }
+// finds events that are final and still need to be settled
+async function getMarketsReadyForSettlement(client = pool) {
+    const result = await client.query(`
+            SELECT
+                m.id AS market_id,
+                m.status AS market_status,
+                m.template,
+                m.params,
+                e.home_team_id,
+                e.away_team_id,
+                e.winner_team_id
+            FROM markets m
+            JOIN events e on e.id = m.event_id
+            WHERE e.status = 'final'
+                AND m.status IN ('open', 'closed')
+        `);
+    
+    return result.rows;
+}
+
+module.exports = { getUpcomingEvents, upsertEvent, getMarketsReadyForSettlement };
