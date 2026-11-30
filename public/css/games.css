@@ -14,6 +14,14 @@
   background: var(--panel);
 }
 
+.game-card {
+  text-decoration: none;
+}
+
+.game-card:hover {
+  border-color: var(--muted);
+}
+
 .game-card-head {
   display: flex;
   flex-direction: column;

@@ -1,0 +1,101 @@
+.game-layout {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 3em;
+  padding-top: 3em;
+  padding-bottom: 3em;
+}
+
+.game-main {
+  display: flex;
+  flex-direction: column;
+  gap: 3em;
+  min-width: 0;
+}
+
+/* green header */
+
+.matchup-info {
+  margin-top: 1em;
+  font-family: var(--font-mono);
+}
+
+.game-teams {
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+}
+
+.team-bet {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+}
+
+.team-bet .game-card-team {
+  flex: 1;
+}
+
+/* markets */
+
+.markets-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+}
+
+.market {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+}
+
+.market-sides {
+  display: flex;
+  gap: 8px;
+}
+
+.side {
+  padding: 4px 16px;
+  background: transparent;
+  border: 1px solid;
+  border-radius: 100px;
+  font-family: var(--font-mono);
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.side.yes {
+  color: var(--green);
+}
+
+.side.no {
+  color: var(--red);
+}
+
+.side[aria-pressed="true"] {
+  background: var(--line);
+}
+
+/* bet slip */
+
+.bet-slip {
+  position: sticky;
+  top: 1.5em;
+  align-self: start;
+}
+
+.bet-slip .form {
+  gap: 8px;
+}
+
+.bet-slip .info {
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.bet-slip .button {
+  align-self: center;
+}

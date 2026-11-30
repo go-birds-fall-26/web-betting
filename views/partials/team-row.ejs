@@ -1,0 +1,12 @@
+<%# team: { name, logo, color, chance } %>
+
+<div class="game-card-team">
+  <img class="team-logo" src="<%= team.logo %>" alt="">
+
+  <div class="team-info">
+    <span><%= team.name %></span>
+    <progress class="progress" value="<%= team.chance %>" max="100" style="--bar-color: <%= team.color %>"></progress>
+  </div>
+
+  <span class="chance"><%= team.chance %>%</span>
+</div>
