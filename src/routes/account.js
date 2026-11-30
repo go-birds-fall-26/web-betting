@@ -11,85 +11,35 @@ const {
 const AppError = require("../errors/AppError");
 const { getUserInformation } = require("../services/users");
 const { getAmountCents, formatAmountCents } = require("../utils/money");
-const { BetSide } = require("../services/markets");
+const { getUserBets, toTabs, getSummary } = require("../services/bets");
 
-const PLACEHOLDER_PORTFOLIO = {
-  summary: { inPositionsCents: 31200, profitCents: 18600, winRate: 58 },
-  valueHistory: [
-    { time: "2024-10-01", value: 1000 },
-    { time: "2024-10-02", value: 1012 },
-    { time: "2024-10-03", value: 995 },
-    { time: "2024-10-04", value: 1040 },
-    { time: "2024-10-05", value: 1105 },
-    { time: "2024-10-06", value: 1080 },
-    { time: "2024-10-07", value: 1186 },
-  ],
-  tabs: [
-    {
-      id: "open",
-      name: "Open",
-      positions: [
-        {
-          event: "Home Team wins",
-          side: BetSide.YES,
-          contracts: 10,
-          avgPriceCents: 62,
-          profitCents: 40,
-        },
-        {
-          event: "Away Team wins",
-          side: BetSide.NO,
-          contracts: 25,
-          avgPriceCents: 70,
-          profitCents: -75,
-        },
-      ],
-    },
-    {
-      id: "won",
-      name: "Won",
-      positions: [
-        {
-          event: "Home Team wins",
-          side: BetSide.YES,
-          contracts: 20,
-          avgPriceCents: 48,
-          profitCents: 1040,
-        },
-      ],
-    },
-    {
-      id: "lost",
-      name: "Lost",
-      positions: [
-        {
-          event: "Away Team wins",
-          side: BetSide.YES,
-          contracts: 15,
-          avgPriceCents: 55,
-          profitCents: -825,
-        },
-      ],
-    },
-    {
-      id: "cashed-out",
-      name: "Cashed out",
-      positions: [],
-    },
-  ],
-};
+// TODO: fake data until we keep track of account value over time
+const PLACEHOLDER_VALUE_HISTORY = [
+  { time: "2024-10-01", value: 1000 },
+  { time: "2024-10-02", value: 1012 },
+  { time: "2024-10-03", value: 995 },
+  { time: "2024-10-04", value: 1040 },
+  { time: "2024-10-05", value: 1105 },
+  { time: "2024-10-06", value: 1080 },
+  { time: "2024-10-07", value: 1186 },
+];
 
 router.get("/", async (req, res) => {
   try {
     let userId = getUserId(req);
     let user = await getUserInformation(userId);
     let transactions = await getUserTransactions(userId);
+    let bets = await getUserBets(userId);
 
     res.render("account", {
       title: "Account",
       user,
       transactions,
-      portfolio: PLACEHOLDER_PORTFOLIO,
+      portfolio: {
+        summary: getSummary(bets),
+        valueHistory: PLACEHOLDER_VALUE_HISTORY,
+        tabs: toTabs(bets),
+      },
       formatAmountCents,
     });
   } catch (error) {

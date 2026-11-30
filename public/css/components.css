@@ -115,6 +115,38 @@
   font: inherit;
 }
 
+/* stat boxes (account and bets pages) */
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 1em;
+  margin-bottom: 1.5em;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+}
+
+.stat strong {
+  font-family: var(--font-mono);
+  font-size: 1.5rem;
+}
+
+/* chart and info list (account and game pages) */
+
+.chart {
+  height: 240px;
+  margin-bottom: 8px;
+}
+
+.info {
+  display: grid;
+  grid-template-columns: 100px 1fr;
+  gap: 8px;
+}
+
 /* for sticky sidebar (account, markets page) */
 
 .with-sidebar {
