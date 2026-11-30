@@ -6,8 +6,9 @@ function startJobs() {
   async function runSync() {
     try {
       await syncEvents();
+      await settleMarkets(); // run directly after syncEvents
     } catch (error) {
-      console.error("ESPN sync failed:", error);
+      console.error("Sync or settlement failed:", error);
     }
   }
 

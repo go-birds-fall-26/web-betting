@@ -1,3 +1,4 @@
+// "will the home team win?"
 function getHomeWinResult(market) {
     if (market.winner_team_id === null) {
         return "tie";
