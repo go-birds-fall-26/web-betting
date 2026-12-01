@@ -2,7 +2,7 @@ const router = require("express").Router();
 const { getUpcomingEvents } = require("../services/events");
 const { getUpcomingWeeks } = require("../services/games");
 const AppError = require("../errors/AppError");
-const { buyContracts } = require("../services/betting");
+const { buyContracts, buyFromTemplate } = require("../services/betting");
 
 function listTeams(weeks) {
   let teams = new Map();
@@ -45,13 +45,23 @@ router.get("/new", async (req, res) => {
 
 router.post("/buy", async (req, res) => {
   try {
-    const { marketId, side, quantity } = req.body;
+    const { marketId, eventId, template, params, side, quantity } = req.body;
     let userId = req.session?.userId;
-    let parsedMarketId = Number(marketId);
     let parsedQuantity = Number(quantity);
 
-    // Buy Contracts
-    let bet = await buyContracts(userId, parsedMarketId, side, parsedQuantity);
+    let bet;
+    if (eventId != null && template) {
+      bet = await buyFromTemplate(userId, {
+        eventId: Number(eventId),
+        template,
+        params: params || {},
+        side,
+        quantity: parsedQuantity,
+      });
+    } else {
+      bet = await buyContracts(userId, Number(marketId), side, parsedQuantity);
+    }
+
     return res.status(200).json({ ok: true, bet });
   } catch (error) {
     if (error instanceof AppError) {

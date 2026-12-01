@@ -1,19 +1,61 @@
 const pool = require("../db/pool");
 const { getMarketStrategy } = require("../strategies/marketStrategies");
 const { chargeBet } = require("./wallet");
-const { BetSide } = require("./markets");
+const { BetSide, findOrCreateMarket } = require("./markets");
 const { getYesPriceCents, getNoPriceCents, getFeeCents } = require("./pricing");
 const AppError = require("../errors/AppError");
 
 const ValidBetSides = new Set(Object.values(BetSide));
 
-async function buyContracts(userId, marketId, side, quantity) {
+async function buyFromTemplate( userId, { eventId, template, params = {}, side, quantity },) {
   side = typeof side === "string" ? side.toLowerCase() : side;
-  validateInputs(userId, marketId, side, quantity);
+  validateBuyInputs(userId, side, quantity);
+
+  if (!Number.isSafeInteger(eventId) || eventId <= 0) {
+    throw new AppError("Invalid event ID");
+  }
+  if (typeof template !== "string" || !template) {
+    throw new AppError("Invalid market template");
+  }
+
   let client = await pool.connect();
 
   try {
     await client.query("BEGIN");
+
+    let market = await findOrCreateMarket(
+      eventId,
+      template,
+      params,
+      userId,
+      client,
+    );
+
+    let bet = await buyContracts(userId, market.id, side, quantity, client);
+
+    await client.query("COMMIT");
+    return bet;
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+async function buyContracts(userId, marketId, side, quantity, client = null) {
+  side = typeof side === "string" ? side.toLowerCase() : side;
+  validateInputs(userId, marketId, side, quantity);
+
+  let ownClient = !client;
+  if (ownClient) {
+    client = await pool.connect();
+  }
+
+  try {
+    if (ownClient) {
+      await client.query("BEGIN");
+    }
 
     // Get the market and event
     let market = await getMarket(client, marketId);
@@ -49,29 +91,38 @@ async function buyContracts(userId, marketId, side, quantity) {
     await updateMarketCounts(client, marketId, side, quantity);
     await chargeBet(userId, bet.id, totalCents, client);
 
-    await client.query("COMMIT");
+    if (ownClient) {
+      await client.query("COMMIT");
+    }
     return bet;
   } catch (error) {
-    await client.query("ROLLBACK");
+    if (ownClient) {
+      await client.query("ROLLBACK");
+    }
     throw error;
   } finally {
-    client.release();
+    if (ownClient) {
+      client.release();
+    }
   }
 }
 
-function validateInputs(userId, marketId, side, quantity) {
-  // Validate inputs
+function validateBuyInputs(userId, side, quantity) {
   if (!Number.isSafeInteger(userId) || userId <= 0) {
     throw new AppError("Invalid user ID");
-  }
-  if (!Number.isSafeInteger(marketId) || marketId <= 0) {
-    throw new AppError("MarketId must be a positive integer");
   }
   if (typeof side !== "string" || !ValidBetSides.has(side)) {
     throw new AppError("Side must be either 'yes' or 'no'");
   }
   if (!Number.isSafeInteger(quantity) || quantity <= 0) {
     throw new AppError("Quantity must be a positive integer");
+  }
+}
+
+function validateInputs(userId, marketId, side, quantity) {
+  validateBuyInputs(userId, side, quantity);
+  if (!Number.isSafeInteger(marketId) || marketId <= 0) {
+    throw new AppError("MarketId must be a positive integer");
   }
 }
 
@@ -139,4 +190,4 @@ async function updateMarketCounts(client, marketId, side, quantity) {
   );
 }
 
-module.exports = { BetSide, buyContracts };
+module.exports = { BetSide, buyContracts, buyFromTemplate };

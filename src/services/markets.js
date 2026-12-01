@@ -1,5 +1,4 @@
 const pool = require("../db/pool");
-const { getMarketStrategy } = require("../strategies/marketStrategies");
 
 const MarketTemplate = Object.freeze({
   HOME_WINS: "home_wins",
@@ -14,10 +13,12 @@ const BetSide = Object.freeze({
 
 // Returns default home-win market (creates one if it doesn't exit)
 async function createHomeWinMarket(eventId, client = pool) {
-  return findOrCreateMarket( eventId, MarketTemplate.HOME_WINS, {}, null, client)
+  return findOrCreateMarket(eventId, MarketTemplate.HOME_WINS, {}, null, client);
 }
 
-async function findOrCreateMarket( eventId, template, params, userId, client = pool) {
+async function findOrCreateMarket(eventId, template, params, userId, client = pool) {
+  const { getMarketStrategy } = require("../strategies/marketStrategies");
+
   if (!Number.isInteger(eventId) || eventId <= 0) {
     throw new Error("Invalid event ID");
   }
@@ -37,9 +38,9 @@ async function findOrCreateMarket( eventId, template, params, userId, client = p
   let event = result.rows[0];
 
   // Figure out what strategy to use
-  let marketStrategy = getMarketStrategy(template)
-  marketStrategy.validateMarket(event, {template, params})
-  let question = marketStrategy.buildQuestion(event, params)
+  let marketStrategy = getMarketStrategy(template);
+  marketStrategy.validateMarket(event, { template, params });
+  let question = marketStrategy.buildQuestion(event, params);
 
   let insertResult = await client.query(
     `INSERT INTO markets (event_id, created_by, question, template, params)
