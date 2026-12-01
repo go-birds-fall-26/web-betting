@@ -1,10 +1,12 @@
 const AppError = require("../../errors/AppError");
 const homeWins = require("./homeWins");
-const teamPoints = require("./teamPoints")
+const teamPoints = require("./teamPoints");
+const gameTotal = require("./gameTotal");
 
 const strategies = {
   home_wins: homeWins,
   team_points: teamPoints,
+  game_total: gameTotal,
 };
 
 function getMarketStrategy(strategyName) {
