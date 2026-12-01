@@ -10,7 +10,6 @@ function validateMarket(event, market) {
   if (!event.home_team_id || !event.away_team_id) {
     throw new AppError("Event must have both a home and away team");
   }
-
   if (event.home_team_id === event.away_team_id) {
     throw new AppError("Home and away teams cannot be the same");
   }
@@ -25,10 +24,15 @@ function validateMarket(event, market) {
   }
 }
 
+function buildQuestion(event, params) {
+  return `Will the ${event.home_name} beat the ${event.away_name}?`;
+}
+
 // Will be implemented later on once game event scores are synced to db
 function determineOutcome(event, market, gameResult) {}
 
 module.exports = {
   validateMarket,
+  buildQuestion,
   determineOutcome,
 };

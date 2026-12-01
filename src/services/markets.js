@@ -1,4 +1,5 @@
 const pool = require("../db/pool");
+const { buildQuestion } = require("../strategies/marketStrategies/homeWins");
 
 const MarketTemplate = Object.freeze({
   HOME_WINS: "home_wins",
@@ -31,7 +32,7 @@ async function createHomeWinMarket(eventId, client = pool) {
     throw new Error(`Event ${eventId} not found`);
   }
   let event = result.rows[0];
-  let question = `Will the ${event.home_name} beat the ${event.away_name}?`;
+  let question = buildQuestion(event, {})
 
   let insertResult = await client.query(
     `INSERT INTO markets (event_id, created_by, question, template, params)
