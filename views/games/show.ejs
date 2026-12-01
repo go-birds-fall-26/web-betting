@@ -46,20 +46,24 @@
       </div>
 
       <div class="markets-list">
-        <% markets.others.forEach(market => { %>
-          <div class="market panel">
-            <span><%= market.question %></span>
+        <% if (markets.others.length === 0) { %>
+          <p class="muted">No other markets yet. <a href="/markets/new">Create market</a></p>
+        <% } else { %>
+          <% markets.others.forEach(market => { %>
+            <div class="market panel">
+              <span><%= market.question %></span>
 
-            <div class="market-sides">
-              <button class="side yes" type="button" data-question="<%= market.question %>" data-side="yes" data-label="Yes" data-price="<%= market.yes %>">
-                Yes <%= market.yes %>&cent;
-              </button>
-              <button class="side no" type="button" data-question="<%= market.question %>" data-side="no" data-label="No" data-price="<%= market.no %>">
-                No <%= market.no %>&cent;
-              </button>
+              <div class="market-sides">
+                <button class="side yes" type="button" data-market="<%= market.id %>" data-question="<%= market.question %>" data-side="yes" data-label="Yes" data-price="<%= market.yes %>">
+                  Yes <%= market.yes %>&cent;
+                </button>
+                <button class="side no" type="button" data-market="<%= market.id %>" data-question="<%= market.question %>" data-side="no" data-label="No" data-price="<%= market.no %>">
+                  No <%= market.no %>&cent;
+                </button>
+              </div>
             </div>
-          </div>
-        <% }); %>
+          <% }); %>
+        <% } %>
       </div>
     </section>
 

@@ -40,7 +40,6 @@ function pickSide(button) {
   document.getElementById('slip-empty').hidden = true;
   document.getElementById('slip-fields').hidden = false;
 
-  // only the win market can be bought for now
   if (buyButton) {
     buyButton.disabled = !selected.dataset.market;
     message.textContent = selected.dataset.market ? '' : "This market isn't open yet.";
