@@ -83,7 +83,7 @@
           <tbody>
             <% transactions.forEach(transaction => { %>
               <tr>
-                <td><%= transaction.transaction_type %></td>
+                <td style="text-transform: capitalize;"><%= transaction.transaction_type %></td>
                 <td><%= formatAmountCents(transaction.amount_cents) %></td>
                 <td><%= formatAmountCents(transaction.balance_after_cents) %></td>
                 <td><%= new Date(transaction.created_at).toLocaleString() %></td>
