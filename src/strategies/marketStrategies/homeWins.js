@@ -28,8 +28,22 @@ function buildQuestion(event, params) {
   return `Will the ${event.home_name} beat the ${event.away_name}?`;
 }
 
-// Will be implemented later on once game event scores are synced to db
-function determineOutcome(event, market, gameResult) {}
+// Returns 'yes' | 'no' | 'tie', or null if the game is not ready to settle.
+function determineOutcome(event, market, gameResult) {
+  if (!gameResult || gameResult.status === "not_final") {
+    return null;
+  }
+  if (gameResult.status === "tie") {
+    return "tie";
+  }
+  if (gameResult.status !== "final" || !gameResult.winnerTeamId) {
+    return null;
+  }
+
+  return String(gameResult.winnerTeamId) === String(event.home_team_id)
+    ? "yes"
+    : "no";
+}
 
 module.exports = {
   validateMarket,
