@@ -3,6 +3,7 @@ const pool = require("../db/pool");
 const MarketTemplate = Object.freeze({
   HOME_WINS: "home_wins",
   TEAM_POINTS: "team_points",
+  GAME_TOTAL: "game_total",
 });
 
 const BetSide = Object.freeze({
@@ -35,7 +36,7 @@ async function createHomeWinMarket(eventId, client = pool) {
   let insertResult = await client.query(
     `INSERT INTO markets (event_id, created_by, question, template, params)
     VALUES ($1, NULL, $2, $3, $4) 
-    ON CONFLICT (event_id, template) DO NOTHING
+    ON CONFLICT (event_id, template, params) DO NOTHING
     RETURNING *`,
     [event.id, question, MarketTemplate.HOME_WINS, {}],
   );
@@ -44,8 +45,8 @@ async function createHomeWinMarket(eventId, client = pool) {
   if (insertResult.rows.length === 0) {
     let existingMarket = await client.query(
       `SELECT * FROM markets
-      WHERE event_id = $1 AND template = $2`,
-      [event.id, MarketTemplate.HOME_WINS],
+      WHERE event_id = $1 AND template = $2 AND params = $3`,
+      [event.id, MarketTemplate.HOME_WINS, {}],
     );
 
     return existingMarket.rows[0];

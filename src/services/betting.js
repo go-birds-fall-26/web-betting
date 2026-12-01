@@ -75,7 +75,7 @@ function validateInputs(userId, marketId, side, quantity) {
   }
 }
 
-function validateMarket(market) {
+function ensureMarketIsOpen(market) {
   if (market.status !== "open") {
     throw new AppError("Market is not open");
   }
@@ -104,7 +104,7 @@ async function getMarket(client, marketId) {
   }
 
   let market = marketLockResult.rows[0];
-  validateMarket(market);
+  ensureMarketIsOpen(market);
   return market;
 }
 
