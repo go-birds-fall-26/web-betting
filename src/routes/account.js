@@ -41,6 +41,7 @@ router.get("/", async (req, res) => {
         tabs: toTabs(bets),
       },
       formatAmountCents,
+      error: req.query.error,
     });
   } catch (error) {
     handleWalletError(res, error);
@@ -80,16 +81,11 @@ function getUserId(req) {
 }
 
 function handleWalletError(res, error) {
-  if (error instanceof AppError) {
-    return res.status(error.statusCode).json({
-      error: error.message,
-    });
+  let message = error instanceof AppError ? error.message : "Internal server error";
+  if (!(error instanceof AppError)) {
+    console.error("Unexpected Wallet error:", error);
   }
-
-  console.error("Unexpected Wallet error:", error);
-  return res.status(500).json({
-    error: "Internal server errror",
-  });
+  return res.redirect(303, `/account?error=${encodeURIComponent(message)}#wallet`)
 }
 
 async function useStripeCheckout(userId, amountCents, req, res) {

@@ -52,7 +52,11 @@
         <h2>Wallet</h2>
         <span class="muted">Balance: <%= formatAmountCents(user.balance_cents) %></span>
       </div>
-
+      
+      <% if (locals.error) { %>
+        <p class="error" ><%= error %></p>
+      <% } %>
+      
       <div class="wallet-forms">
         <% walletForms.forEach(form => { %>
           <form class="panel form" action="/account/<%= form.action %>" method="POST">
