@@ -36,6 +36,7 @@ function toPosition(bet) {
         side: bet.side === "yes" ? "Yes" : "No",
         contracts: bet.quantity,
         avgPriceCents: bet.price_cents,
+        totalPriceCents: bet.price_cents * bet.quantity + bet.fee_cents,
         profitCents: bet.status === "open" ? null : Number(bet.net_cents),
     };
 }

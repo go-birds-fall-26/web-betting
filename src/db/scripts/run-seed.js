@@ -1,9 +1,6 @@
 const fs = require("fs");
 const path = require("path");
 const pool = require("../pool");
-const { getUpcomingEvents } = require("../../services/events");
-const { createHomeWinMarket } = require("../../services/markets");
-
 const doReset = process.argv.includes("--reset");
 
 async function runSeed() {
@@ -21,12 +18,6 @@ async function runSeed() {
     }
     console.log("Initializing database...");
     await pool.query(seedSql);
-
-    // Temporary until we can load upcoming games, then a worker will run this after games have been loaded in
-    let events = await getUpcomingEvents();
-    for (let event of events) {
-      await createHomeWinMarket(event.id);
-    }
 
     console.log("Seed script completed successfully.");
   } catch (error) {
