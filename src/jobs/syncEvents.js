@@ -10,6 +10,8 @@ async function syncEvents() {
     const { getScoreboard } = require("../services/espn");
     // import function that updates DB
     const { upsertEvent } = require("../services/events");
+    // import function that makes the "home team wins" market
+    const { createHomeWinMarket } = require("../services/markets");
 
     const currentScoreboard = await getScoreboard();
 
@@ -77,7 +79,7 @@ async function syncEvents() {
                 : null;
 
             // upsert into events DB
-            await upsertEvent({
+            const savedEvent = await upsertEvent({
                 espn_game_id: game.id,
                 season_type: scoreboard.season.type,
                 week: scoreboard.week.number,
@@ -91,6 +93,8 @@ async function syncEvents() {
                     ? null : Number(awayTeam.score),
                 winner_team_id: winner ? winner.team.id : null
             });
+
+            await createHomeWinMarket(savedEvent.id);
         }
     }
 

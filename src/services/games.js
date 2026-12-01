@@ -1,6 +1,6 @@
-const { getUpcomingEvents } = require("./events");
+const { getUpcomingEvents, getEventById } = require("./events");
 const { getYesPriceCents, getNoPriceCents } = require("./pricing");
-const { formatGameTime } = require("../utils/gameTime");
+const { formatGameTime, formatCountdown } = require("../utils/gameTime");
 
 // ESPN mapping for playoff weeks
 const PLAYOFF_NAMES = {
@@ -40,14 +40,26 @@ function toTeam(event, side, chance) {
     };
 }
 
+function getStatusLabel(event) {
+    if (event.status === "in_progress") {
+        return "Live";
+    }
+
+    if (event.status === "scheduled") {
+        return event.start_time > Date.now() ? `Begins in ${formatCountdown(event.start_time)}` : "Starting soon";
+    }
+
+    return event.status === "final" ? "Final" : "Cancelled";
+}
+
 function toGame(event) {
-    // TODO: no default markets exist yet
-    // once they do, swap the zeros for the market's yes_count and no_count
-    let homeChance = getYesPriceCents(0, 0);
-    let awayChance = getNoPriceCents(0, 0);
+    let homeChance = getYesPriceCents(event.yes_count ?? 0, event.no_count ?? 0);
+    let awayChance = getNoPriceCents(event.yes_count ?? 0, event.no_count ?? 0);
 
     return {
         id: event.id,
+        marketId: event.market_id,
+        status: getStatusLabel(event),
         timeLabel: formatGameTime(event.start_time),
         away: toTeam(event, "away", awayChance),
         home: toTeam(event, "home", homeChance),
@@ -72,4 +84,35 @@ async function getUpcomingWeeks() {
     return [...weeks.values()];
 }
 
-module.exports = { getUpcomingWeeks };
+async function getGame(id) {
+    let event = await getEventById(id);
+
+    return event ? toGame(event) : null;
+}
+
+function toMarket(question, yesCount = 0, noCount = 0) {
+    return {
+        question,
+        yes: getYesPriceCents(yesCount, noCount),
+        no: getNoPriceCents(yesCount, noCount),
+    };
+}
+
+// win market is real, the others are fake until over/under markets exist
+// both teams buy from the one win market
+// the away team is its No side
+function getGameMarkets(game) {
+    return {
+        teams: [
+            { team: game.away, question: `${game.away.name} win`, side: "no", cents: game.away.chance },
+            { team: game.home, question: `${game.home.name} win`, side: "yes", cents: game.home.chance },
+        ],
+        others: [
+            toMarket(`${game.home.name} score over 24.5 points`),
+            toMarket(`${game.away.name} score over 20.5 points`),
+            toMarket("Total points over 44.5"),
+        ],
+    };
+}
+
+module.exports = { getUpcomingWeeks, getGame, getGameMarkets };

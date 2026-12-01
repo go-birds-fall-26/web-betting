@@ -1,0 +1,10 @@
+<%# stats: [{ label, value, className }] %>
+
+<div class="stats">
+  <% stats.forEach(stat => { %>
+    <div class="stat panel">
+      <span class="muted"><%= stat.label %></span>
+      <strong class="<%= stat.className || '' %>"><%= stat.value %></strong>
+    </div>
+  <% }); %>
+</div>

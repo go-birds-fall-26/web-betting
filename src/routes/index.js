@@ -6,6 +6,7 @@ router.use("/bets", require("./bets"));
 router.use("/account", require("./account"));
 router.use("/", require("./auth"));
 router.use("/markets", require("./markets"));
+router.use("/games", require("./games"));
 
 if (process.env.NODE_ENV !== "prod") {
   router.use("/test/espn", testEspnRouter);

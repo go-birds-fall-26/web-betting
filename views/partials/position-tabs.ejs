@@ -1,0 +1,54 @@
+<%# tabs: [{ id, name, positions }], position: { event, gameId, side, contracts, avgPriceCents, profitCents } %>
+
+<% const signClass = cents => (cents >= 0 ? 'positive' : 'negative'); %>
+
+<div data-tabs>
+  <div class="tabs">
+    <% tabs.forEach((tab, index) => { %>
+      <button class="tab" data-tab="<%= tab.id %>" aria-selected="<%= index === 0 %>">
+        <%= tab.name %> (<%= tab.positions.length %>)
+      </button>
+    <% }); %>
+  </div>
+
+  <% tabs.forEach((tab, index) => { %>
+    <div data-panel="<%= tab.id %>" <%= index === 0 ? '' : 'hidden' %>>
+      <% if (tab.positions.length === 0) { %>
+        <p class="muted">Nothing here yet.</p>
+      <% } else { %>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Event</th>
+              <th>Side</th>
+              <th>Contracts</th>
+              <th>Avg price</th>
+              <th>Profit</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% tab.positions.forEach(position => { %>
+              <tr>
+                <td>
+                  <% if (position.gameId) { %>
+                    <a href="/games/<%= position.gameId %>"><%= position.event %></a>
+                  <% } else { %>
+                    <%= position.event %>
+                  <% } %>
+                </td>
+                <td><%= position.side %></td>
+                <td><%= position.contracts %></td>
+                <td><%= position.avgPriceCents %>¢</td>
+                <% if (position.profitCents === null) { %>
+                  <td class="muted">&mdash;</td>
+                <% } else { %>
+                  <td class="<%= signClass(position.profitCents) %>"><%= formatAmountCents(position.profitCents) %></td>
+                <% } %>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      <% } %>
+    </div>
+  <% }); %>
+</div>
