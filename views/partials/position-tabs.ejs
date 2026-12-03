@@ -23,6 +23,7 @@
               <th>Side</th>
               <th>Contracts</th>
               <th>Avg price</th>
+              <th>Cost</th>
               <th>Profit</th>
             </tr>
           </thead>
@@ -39,6 +40,7 @@
                 <td><%= position.side %></td>
                 <td><%= position.contracts %></td>
                 <td><%= position.avgPriceCents %>¢</td>
+                <td><%= formatAmountCents(position.totalPriceCents) %></td>
                 <% if (position.profitCents === null) { %>
                   <td class="muted">&mdash;</td>
                 <% } else { %>

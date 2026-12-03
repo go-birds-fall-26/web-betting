@@ -71,3 +71,11 @@ main {
   font-size: 3rem;
   line-height: 1;
 }
+
+.page-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1em;
+}

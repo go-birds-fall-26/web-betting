@@ -16,8 +16,18 @@
   margin: 1.5em 0 .5em;
 }
 
-/* wallet */
+.error {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  margin-bottom: 16px;
+  border: 1px solid var(--red);
+  border-radius: var(--radius);
+  color: var(--red);
+  font-weight: 600;
+}
 
+/* wallet */
 .wallet-forms {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));

@@ -52,7 +52,11 @@
         <h2>Wallet</h2>
         <span class="muted">Balance: <%= formatAmountCents(user.balance_cents) %></span>
       </div>
-
+      
+      <% if (locals.error) { %>
+        <p class="error" ><%= error %></p>
+      <% } %>
+      
       <div class="wallet-forms">
         <% walletForms.forEach(form => { %>
           <form class="panel form" action="/account/<%= form.action %>" method="POST">
@@ -79,7 +83,7 @@
           <tbody>
             <% transactions.forEach(transaction => { %>
               <tr>
-                <td><%= transaction.transaction_type %></td>
+                <td style="text-transform: capitalize;"><%= transaction.transaction_type %></td>
                 <td><%= formatAmountCents(transaction.amount_cents) %></td>
                 <td><%= formatAmountCents(transaction.balance_after_cents) %></td>
                 <td><%= new Date(transaction.created_at).toLocaleString() %></td>

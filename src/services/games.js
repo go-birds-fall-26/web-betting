@@ -1,6 +1,8 @@
+const pool = require("../db/pool");
 const { getUpcomingEvents, getEventById } = require("./events");
 const { getYesPriceCents, getNoPriceCents } = require("./pricing");
 const { formatGameTime, formatCountdown } = require("../utils/gameTime");
+const { MarketTemplate } = require("./markets");
 
 // ESPN mapping for playoff weeks
 const PLAYOFF_NAMES = {
@@ -90,28 +92,26 @@ async function getGame(id) {
     return event ? toGame(event) : null;
 }
 
-function toMarket(question, yesCount = 0, noCount = 0) {
-    return {
-        question,
-        yes: getYesPriceCents(yesCount, noCount),
-        no: getNoPriceCents(yesCount, noCount),
-    };
-}
+async function getGameMarkets(game, client = pool) {
+    let othersResult = await client.query(
+        `SELECT id, question, yes_count, no_count
+         FROM markets
+         WHERE event_id = $1 AND template <> $2
+         ORDER BY created_at`,
+        [game.id, MarketTemplate.HOME_WINS],
+    );
 
-// win market is real, the others are fake until over/under markets exist
-// both teams buy from the one win market
-// the away team is its No side
-function getGameMarkets(game) {
     return {
         teams: [
             { team: game.away, question: `${game.away.name} win`, side: "no", cents: game.away.chance },
             { team: game.home, question: `${game.home.name} win`, side: "yes", cents: game.home.chance },
         ],
-        others: [
-            toMarket(`${game.home.name} score over 24.5 points`),
-            toMarket(`${game.away.name} score over 20.5 points`),
-            toMarket("Total points over 44.5"),
-        ],
+        others: othersResult.rows.map((market) => ({
+            id: market.id,
+            question: market.question,
+            yes: getYesPriceCents(market.yes_count, market.no_count),
+            no: getNoPriceCents(market.yes_count, market.no_count),
+        })),
     };
 }
 

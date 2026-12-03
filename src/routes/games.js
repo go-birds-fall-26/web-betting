@@ -24,7 +24,7 @@ router.get("/:id", async (req, res) => {
         res.render("games/show", {
             title: `${game.away.abbreviation} @ ${game.home.abbreviation}`,
             game,
-            markets: getGameMarkets(game),
+            markets: await getGameMarkets(game),
             lines: [
                 { color: game.away.color, points: PLACEHOLDER_PRICE_HISTORY.map(point => ({ time: point.time, value: 100 - point.value })) },
                 { color: game.home.color, points: PLACEHOLDER_PRICE_HISTORY },

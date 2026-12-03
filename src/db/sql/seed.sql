@@ -55,7 +55,7 @@ CREATE TABLE IF NOT EXISTS markets (
 );
 
 CREATE UNIQUE INDEX IF NOT EXISTS markets_event_template_unique
-ON markets (event_id, template);
+ON markets (event_id, template, params);
 
 CREATE TABLE IF NOT EXISTS markets_outcomes (
   id SERIAL PRIMARY KEY,
