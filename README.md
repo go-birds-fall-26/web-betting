@@ -88,7 +88,7 @@ With `k = 10`:
   - `0.07` = fee rate (subject to change)
 
   So buying does `balance -= C × P + fee(C, P)`, and cashing out does `balance += C × P − fee(C, P)`. Example: buy 10 Yes at $0.50 and pay $5.18 ($5.00 + $0.18 fee). If the price rises to $0.70 and you cash out, you get $6.85 ($7.00 − $0.15 fee), a $1.67 profit. If you hold and Yes wins, you get $10.00 with no fee, a $4.82 profit.
-- **Ties:** if a game ends in a tie, the market resolves at $0.50 for both Yes and No.
+- **Ties:** if a game ends in a tie, the market resolves at $0.50 for both Yes and No. The bets are marked as *won* in the DB.
 - **Cancelled games:** all contracts are voided and users get their purchase price back. Fees already paid are kept.
 - **When markets open:** games are available at least two NFL weeks ahead. Once NFL week 10 starts, weeks 11 and 12 are open; once week 11 starts, week 13 is pulled in.
 - **When markets close:** betting stays open while a game is live and closes once the game is final.
