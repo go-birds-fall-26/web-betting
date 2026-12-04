@@ -82,18 +82,20 @@ async function chargeBet(userId, betId, amountCents, client = null) {
   });
 }
 
-async function processPayout(userId, betId, amountCents) {
+async function processPayout(userId, betId, amountCents, client = null) {
   validateAmount(amountCents);
-  return applyBalanceChange(userId, amountCents, TransactionType.PAYOUT, {
-    betId,
-  });
+  return client
+    ? applyBalanceChangeUsingClient(client, userId, amountCents,
+      TransactionType.PAYOUT, { betId })
+    : applyBalanceChange(userId, amountCents, TransactionType.PAYOUT, { betId });
 }
 
-async function processRefund(userId, betId, amountCents) {
+async function processRefund(userId, betId, amountCents, client = null) {
   validateAmount(amountCents);
-  return applyBalanceChange(userId, amountCents, TransactionType.REFUND, {
-    betId,
-  });
+  return client
+    ? applyBalanceChangeUsingClient(client, userId, amountCents,
+      TransactionType.REFUND, { betId })
+    : applyBalanceChange(userId, amountCents, TransactionType.REFUND, { betId });
 }
 
 async function applyBalanceChangeUsingClient(
