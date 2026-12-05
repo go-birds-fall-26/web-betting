@@ -21,6 +21,7 @@
     "dev:stripe": "concurrently -k \"npm run dev\" \"npm run stripe:listen\"",
     "stripe:listen": "stripe listen --events checkout.session.completed --forward-to localhost:3000/webhooks/stripe",
     "seed": "node src/db/scripts/run-seed",
-    "seed:reset": "node src/db/scripts/run-seed --reset"
+    "seed:reset": "node src/db/scripts/run-seed --reset",
+    "seed:traffic": "node src/db/scripts/fake-traffic"
   }
 }
