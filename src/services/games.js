@@ -92,6 +92,57 @@ async function getGame(id) {
     return event ? toGame(event) : null;
 }
 
+// home team's chance over time, one point per bet, shape [{ time, value }]
+// time is in seconds because that's what the chart wants
+async function getPriceHistory(game, client = pool) {
+    if (!game.marketId) {
+        return [];
+    }
+
+    let market = await client.query("SELECT created_at FROM markets WHERE id = $1", [game.marketId]);
+
+    // running total of contracts bought on each side, after every bet
+    let bets = await client.query(
+        `SELECT created_at,
+                SUM(CASE WHEN side = 'yes' THEN quantity ELSE 0 END) OVER w AS yes_count,
+                SUM(CASE WHEN side = 'no' THEN quantity ELSE 0 END) OVER w AS no_count
+         FROM bets
+         WHERE market_id = $1
+         WINDOW w AS (ORDER BY created_at, id)
+         ORDER BY created_at, id`,
+        [game.marketId]
+    );
+
+    let points = [{ time: toSeconds(market.rows[0].created_at), value: getYesPriceCents(0, 0) }];
+
+    for (let bet of bets.rows) {
+        let point = {
+            time: toSeconds(bet.created_at),
+            value: getYesPriceCents(Number(bet.yes_count), Number(bet.no_count)),
+        };
+        let last = points[points.length - 1];
+
+        // the chart can't have two points at the same time, so the newer one wins
+        if (point.time === last.time) {
+            last.value = point.value;
+        } else {
+            points.push(point);
+        }
+    }
+
+    // extend the line to now so it ends at the current price
+    let now = toSeconds(new Date());
+    if (now > points[points.length - 1].time) {
+        points.push({ time: now, value: game.home.chance });
+    }
+
+    return points;
+}
+
+function toSeconds(date) {
+    return Math.floor(date.getTime() / 1000);
+}
+
 async function getGameMarkets(game, client = pool) {
     let othersResult = await client.query(
         `SELECT id, question, yes_count, no_count
@@ -115,4 +166,4 @@ async function getGameMarkets(game, client = pool) {
     };
 }
 
-module.exports = { getUpcomingWeeks, getGame, getGameMarkets };
+module.exports = { getUpcomingWeeks, getGame, getGameMarkets, getPriceHistory };
