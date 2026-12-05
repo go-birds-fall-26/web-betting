@@ -61,4 +61,30 @@ function getSummary(bets) {
     };
 }
 
-module.exports = { getUserBets, toTabs, getSummary };
+async function getValueHistory(userId, client = pool) {
+    let result = await client.query(
+        `SELECT time, SUM(change) OVER (ORDER BY time) AS cents
+         FROM (
+             SELECT created_at AS time, amount_cents AS change
+             FROM wallet_transactions
+             WHERE user_id = $1 AND transaction_type <> 'bet'
+             UNION ALL
+             SELECT closed_at, -(quantity * price_cents + fee_cents)
+             FROM bets
+             WHERE user_id = $1 AND closed_at IS NOT NULL
+         ) AS changes
+         ORDER BY time`,
+        [userId]
+    );
+
+    if (result.rows.length === 0) {
+        return [];
+    }
+
+    let rows = [...result.rows, { time: new Date(), cents: result.rows.at(-1).cents }];
+    let points = new Map(rows.map((row) => [Math.floor(row.time.getTime() / 1000), row.cents / 100]));
+
+    return [...points].map(([time, value]) => ({ time, value }));
+}
+
+module.exports = { getUserBets, toTabs, getSummary, getValueHistory };

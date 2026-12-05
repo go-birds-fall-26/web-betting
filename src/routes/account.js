@@ -11,18 +11,7 @@ const {
 const AppError = require("../errors/AppError");
 const { getUserInformation } = require("../services/users");
 const { getAmountCents, formatAmountCents } = require("../utils/money");
-const { getUserBets, toTabs, getSummary } = require("../services/bets");
-
-// TODO: fake data until we keep track of account value over time
-const PLACEHOLDER_VALUE_HISTORY = [
-  { time: "2024-10-01", value: 1000 },
-  { time: "2024-10-02", value: 1012 },
-  { time: "2024-10-03", value: 995 },
-  { time: "2024-10-04", value: 1040 },
-  { time: "2024-10-05", value: 1105 },
-  { time: "2024-10-06", value: 1080 },
-  { time: "2024-10-07", value: 1186 },
-];
+const { getUserBets, toTabs, getSummary, getValueHistory } = require("../services/bets");
 
 router.get("/", async (req, res) => {
   try {
@@ -37,7 +26,7 @@ router.get("/", async (req, res) => {
       transactions,
       portfolio: {
         summary: getSummary(bets),
-        valueHistory: PLACEHOLDER_VALUE_HISTORY,
+        valueHistory: await getValueHistory(userId),
         tabs: toTabs(bets),
       },
       formatAmountCents,
