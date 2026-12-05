@@ -92,8 +92,6 @@ async function getGame(id) {
     return event ? toGame(event) : null;
 }
 
-// home team's chance over time, one point per bet, shape [{ time, value }]
-// time is in seconds because that's what the chart wants
 async function getPriceHistory(game, client = pool) {
     if (!game.marketId) {
         return [];
@@ -101,7 +99,6 @@ async function getPriceHistory(game, client = pool) {
 
     let market = await client.query("SELECT created_at FROM markets WHERE id = $1", [game.marketId]);
 
-    // running total of contracts bought on each side, after every bet
     let bets = await client.query(
         `SELECT created_at,
                 SUM(CASE WHEN side = 'yes' THEN quantity ELSE 0 END) OVER w AS yes_count,
@@ -122,7 +119,6 @@ async function getPriceHistory(game, client = pool) {
         };
         let last = points[points.length - 1];
 
-        // the chart can't have two points at the same time, so the newer one wins
         if (point.time === last.time) {
             last.value = point.value;
         } else {
@@ -130,7 +126,6 @@ async function getPriceHistory(game, client = pool) {
         }
     }
 
-    // extend the line to now so it ends at the current price
     let now = toSeconds(new Date());
     if (now > points[points.length - 1].time) {
         points.push({ time: now, value: game.home.chance });

@@ -52,7 +52,6 @@ async function upsertEvent(event, client = pool) {
             home_team_id = EXCLUDED.home_team_id,
             away_team_id = EXCLUDED.away_team_id,
             start_time = EXCLUDED.start_time,
-            -- a finished game stays finished, even if we resolved it by hand
             status = CASE WHEN events.status = 'final' THEN events.status ELSE EXCLUDED.status END,
             home_score = CASE WHEN events.status = 'final' THEN events.home_score ELSE EXCLUDED.home_score END,
             away_score = CASE WHEN events.status = 'final' THEN events.away_score ELSE EXCLUDED.away_score END,
@@ -65,8 +64,6 @@ async function upsertEvent(event, client = pool) {
     return result.rows[0];
 }
 
-// marks a game as over and returns the updated event, or undefined if it was already over
-// this does not pay anyone, that is the settlement code's job
 async function setGameResult(eventId, homeScore, awayScore, client = pool) {
     let result = await client.query(
         `UPDATE events
