@@ -19,7 +19,7 @@ function getHomeWinResult(market) {
 }
 
 // closes the market, inserts an outcome if needed, and returns the stored result
-async function saveMarketOutcome(marketId, outcome, client) {
+async function saveMarketOutcome(marketId, outcome, client = pool) {
     
     // updates market in MARKETS to closed, and returns the affected market's ID
     const updated = await client.query(
