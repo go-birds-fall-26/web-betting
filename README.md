@@ -16,7 +16,6 @@ cp .env.example .env   # then edit values as needed
 createdb web_betting   # once; use whatever DB_NAME you set in .env
 npm run seed           # seed db
 npm run seed:reset     # reset & seed db
-npm run seed:traffic   # fake users and bets (run the server once first so there are games)
 npm run dev            # dev mode (live-reloads server using nodemon)
 npm run dev:stripe     # dev mode plus the Stripe CLI webhook listener
 npm run start          # run without nodemon
