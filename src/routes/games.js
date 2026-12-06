@@ -1,6 +1,7 @@
 const router = require("express").Router();
 const { getGame, getGameMarkets, getPriceHistory } = require("../services/games");
 const { setGameResult } = require("../services/events");
+const { settleMarkets } = require("../jobs/settleMarkets");
 
 router.get("/:id", async (req, res) => {
     try {
@@ -56,6 +57,7 @@ router.post("/:id/resolve", async (req, res) => {
         }
 
         await setGameResult(id, homeScore, awayScore);
+        await settleMarkets();
         res.redirect(303, `/games/${id}`);
     } catch (error) {
         console.error("Failed to resolve game:", error);

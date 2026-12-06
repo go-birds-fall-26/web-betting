@@ -43,7 +43,7 @@ Stripe deposits are optional. See the [Stripe Setup Guide](docs/STRIPE.md) for s
 - **The house:** the app is the counterparty to every contract. Users can cash out before the game ends by selling their contracts back to the house (a [stretch goal](#stretch-goals)).
 - **Pricing:** the house does not set odds. Prices are driven by how many Yes and No contracts users have bought (see [How prices work](#how-prices-work)).
 - **Search and history:** users can search for games and see every bet they've placed, won, and lost.
-- **Settlement:** a scheduled check (`node-cron`, every 5 minutes by default via `DEFAULT_CRON`) asks ESPN whether each game is still active. If it is, nothing happens. If it's over, the app closes its markets and pays the winners. The same check also runs whenever someone tries to place a bet, so no one can bet on a game that has ended.
+- **Settlement:** while the server is running, a job runs at startup and every 5 minutes by default, configurable through `ESPN_SYNC_CRON`. It fetches ESPN data into `events`, then settles final games' home-win, team-points, and game-total markets. Settlement closes the market, records its outcome, processes open bets, credits users' app wallets, and marks the market settled. Completed bets are skipped on retries. Winnings update the app's fake-money balance directly; Stripe test mode is used for deposits.
 
 ## How prices work
 
@@ -88,10 +88,11 @@ With `k = 10`:
   - `0.07` = fee rate (subject to change)
 
   So buying does `balance -= C × P + fee(C, P)`, and cashing out does `balance += C × P − fee(C, P)`. Example: buy 10 Yes at $0.50 and pay $5.18 ($5.00 + $0.18 fee). If the price rises to $0.70 and you cash out, you get $6.85 ($7.00 − $0.15 fee), a $1.67 profit. If you hold and Yes wins, you get $10.00 with no fee, a $4.82 profit.
-- **Ties:** if a game ends in a tie, the market resolves at $0.50 for both Yes and No. The bets are marked as *won* in the DB.
+- **Ties:** a home-win market resolves as a tie when the game is tied. Team-points and game-total markets resolve as ties only when their result exactly equals the threshold. A tied market pays 50 cents per contract on both Yes and No, and its bets are marked `won`.
+- **Score handling:** when settling a final game, null scores are treated as zero.
 - **Cancelled games:** all contracts are voided and users get their purchase price back. Fees already paid are kept.
 - **When markets open:** games are available at least two NFL weeks ahead. Once NFL week 10 starts, weeks 11 and 12 are open; once week 11 starts, week 13 is pulled in.
-- **When markets close:** betting stays open while a game is live and closes once the game is final.
+- **When markets close:** betting stays open during live games. Markets close when the settlement job processes a game recorded as final. Bet placement also rejects markets whose stored status is closed or settled, or whose stored event status is final or cancelled. It does not request fresh ESPN data, so changes may not be detected until the next sync.
 
 ## Scope
 
@@ -115,7 +116,7 @@ Planned:
 
 - **Login:** the login form POSTs a JSON body; the server responds 200 on a match and 403 otherwise. Passwords are hashed with [argon2](https://www.npmjs.com/package/argon2) and never stored in plaintext. A logged-in user gets a cookie holding a token, and the server keeps issued tokens in a `token_store` table linked to `users`.
 - **Testing:** the real ESPN API is awkward to test against, so we'll save sample responses and serve them from a fake version of the API.
-- **Environments:** branch on `process.env.NODE_ENV === "production"`, with a `package.json` script that sets `NODE_ENV` before starting.
+- **Environments:** branch on `process.env.NODE_ENV === "prod"`, with a `package.json` script that sets `NODE_ENV` before starting.
 
 ## Contract
 
@@ -140,7 +141,6 @@ The team is still deciding the following. Treat them as unresolved, not as assum
 
 - **Player storage:** where player data lives in the database (see [docs/MARKETS.md](docs/MARKETS.md)). Settled as part of the work that stores team leaders.
 - **Hosting:** which provider we deploy to. Decided in week 11 (Nov 29 – Dec 5).
-- **Landing exactly on the number:** what happens to an over/under bet when the result equals the number (e.g. "Commanders over 14 points" and they score exactly 14)? Options include half numbers like 14.5 so it can't happen, or a rule for that case. Needed before over/under bets settle ([#30](https://github.com/go-birds-fall-26/web-betting/issues/30)).
 
 ## Stretch goals
 
