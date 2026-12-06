@@ -1,25 +1,48 @@
-<h1>Market maker demo</h1>
+<link rel="stylesheet" href="/css/auth.css">
 
-<div>
-    <label for="game">Pick a game</label>
-    <select id="game">
-        <option value="">-- Select a game --</option>
-
-        <% games.forEach(game => { %>
-            <option value="<%= game.id %>"
-                data-home-id="<%= game.home_team_id %>" data-home-name="<%= game.home_team_name %>"
-                data-away-id="<%= game.away_team_id %>" data-away-name="<%= game.away_team_name %>">
-                <%= game.away_team_name %> vs. <%= game.home_team_name %>
-            </option>
-        <% }); %>
-    </select>
+<div class="page-head">
+  <div class="wrap">
+    <h1>Create market</h1>
+  </div>
 </div>
 
-<div>
-    <label for="team">Pick a team</label>
-    <select id="team" disabled>
-        <option value="">-- Select a team --</option>
+<div class="wrap auth">
+  <form id="create-market" class="panel form">
+    <label for="game">Game</label>
+    <select id="game" class="field" required>
+      <option value="">Select a game</option>
+      <% games.forEach(game => { %>
+        <option value="<%= game.id %>"
+          data-home-id="<%= game.home_team_id %>" data-home-name="<%= game.home_name %>"
+          data-away-id="<%= game.away_team_id %>" data-away-name="<%= game.away_name %>">
+          <%= game.away_name %> vs. <%= game.home_name %>
+        </option>
+      <% }); %>
     </select>
+
+    <label for="bet-type">Bet type</label>
+    <select id="bet-type" class="field" required>
+      <option value="team_points">Team points over</option>
+      <option value="game_total">Total points over</option>
+    </select>
+
+    <div id="team-field">
+      <label for="team">Team</label>
+      <select id="team" class="field" disabled required>
+        <option value="">Select a team</option>
+      </select>
+    </div>
+
+    <label for="threshold">Points</label>
+    <input id="threshold" class="field" type="number" min="0.5" step="0.5" placeholder="e.g. 20.5" required>
+
+    <% if (isLoggedIn) { %>
+      <button class="button" type="submit">Create market</button>
+      <p id="create-message" class="muted"></p>
+    <% } else { %>
+      <a class="button" href="/login">Log in to create a market</a>
+    <% } %>
+  </form>
 </div>
 
 <script src="/js/markets.js" defer></script>

@@ -1,14 +1,35 @@
 const pool = require("../db/pool");
 
+const EVENTS_WITH_TEAMS = `
+    SELECT e.*,
+           h.location AS home_location, h.name AS home_name, h.abbreviation AS home_abbreviation,
+           h.logo_url AS home_logo, h.color AS home_color, h.alternate_color AS home_alternate_color,
+           a.location AS away_location, a.name AS away_name, a.abbreviation AS away_abbreviation,
+           a.logo_url AS away_logo, a.color AS away_color, a.alternate_color AS away_alternate_color,
+           m.id AS market_id, m.yes_count, m.no_count
+    FROM events e
+    JOIN teams h ON h.id = e.home_team_id
+    JOIN teams a ON a.id = e.away_team_id
+    LEFT JOIN markets m ON m.event_id = e.id AND m.template = 'home_wins'`;
+
 async function getUpcomingEvents(client = pool) {
     let result = await client.query(
-        "SELECT * FROM events ORDER BY start_time"
+        `${EVENTS_WITH_TEAMS}
+         WHERE e.status IN ('scheduled', 'in_progress')
+         ORDER BY e.season_type, e.week, e.start_time`
     );
 
     return result.rows;
 }
 
-// creates an event in the events DB. if the event already exists in the DB, we update it
+async function getEventById(id, client = pool) {
+    let result = await client.query(`${EVENTS_WITH_TEAMS} WHERE e.id = $1`, [id]);
+
+    return result.rows[0];
+}
+
+// creates an event in the events DB
+// if the event already exists in the DB, update it
 async function upsertEvent(event, client = pool) {
     const values = [
         event.espn_game_id, event.season_type, event.week,
@@ -63,4 +84,9 @@ async function getMarketsReadyForSettlement(client = pool) {
     return result.rows;
 }
 
-module.exports = { getUpcomingEvents, upsertEvent, getMarketsReadyForSettlement };
+module.exports = {
+    getUpcomingEvents,
+    getEventById,
+    upsertEvent,
+    getMarketsReadyForSettlement
+};

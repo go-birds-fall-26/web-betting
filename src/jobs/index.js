@@ -1,5 +1,6 @@
 const cron = require('node-cron');
 const { syncEvents } = require("./syncEvents");
+const { settleMarkets } = require("./settleMarkets");
 
 // syncEvents is run at startup, then every five minutes
 function startJobs() {

@@ -54,6 +54,9 @@ CREATE TABLE IF NOT EXISTS markets (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+CREATE UNIQUE INDEX IF NOT EXISTS markets_event_template_unique
+ON markets (event_id, template, params);
+
 CREATE TABLE IF NOT EXISTS markets_outcomes (
   id SERIAL PRIMARY KEY,
   market_id INTEGER NOT NULL UNIQUE REFERENCES markets(id),
@@ -120,18 +123,3 @@ VALUES
   ('33', 'Baltimore', 'Ravens', 'BAL', 'https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/bal.png', '29126f', '000000'),
   ('34', 'Houston', 'Texans', 'HOU', 'https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/hou.png', '021018', 'eb0028')
 ON CONFLICT (id) DO NOTHING;
-
--- Dev seed: five NFL week 10 games (real ESPN IDs)
-INSERT INTO events(espn_game_id, season_type, week, home_team_id, away_team_id, start_time)
-VALUES
-  ('401873052', 2, 10, '19', '28', '2026-11-13T01:15Z'),
-  ('401873053', 2, 10, '8',  '17', '2026-11-15T14:30Z'),
-  ('401873058', 2, 10, '1',  '12', '2026-11-15T18:00Z'),
-  ('401873056', 2, 10, '5',  '34', '2026-11-15T18:00Z'),
-  ('401873060', 2, 10, '9',  '16', '2026-11-15T18:00Z')
-ON CONFLICT (espn_game_id) DO NOTHING;
-
--- Development/Test User
-INSERT INTO users (first_name, last_name, email, password_hash, balance_cents)
-VALUES ('Test', 'User', 'test_user@example.com', 'placeholder_hash', 0)
-ON CONFLICT (email) DO NOTHING;

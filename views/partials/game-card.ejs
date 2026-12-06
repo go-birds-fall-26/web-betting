@@ -1,0 +1,12 @@
+<%# game: { id, away, home, timeLabel } %>
+
+<a class="game-card panel" href="/games/<%= game.id %>" data-teams="<%= game.away.abbreviation %> <%= game.home.abbreviation %>">
+  <div class="game-card-head">
+    <h3><%= game.away.abbreviation %> @ <%= game.home.abbreviation %></h3>
+    <span class="muted"><%= game.timeLabel %></span>
+  </div>
+
+  <% [game.away, game.home].forEach(team => { %>
+    <%- include('team-row', { team }) %>
+  <% }); %>
+</a>

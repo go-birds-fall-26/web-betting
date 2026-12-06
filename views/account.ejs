@@ -6,7 +6,7 @@
 
   const stats = [
     { label: 'Cash', value: formatAmountCents(user.balance_cents) },
-    { label: 'In open positions', value: formatAmountCents(portfolio.summary.inPositionsCents) },
+    { label: 'In open bets', value: formatAmountCents(portfolio.summary.inOpenBetsCents) },
     { label: 'Total profit', value: formatAmountCents(portfolio.summary.profitCents), className: signClass(portfolio.summary.profitCents) },
     { label: 'Win rate', value: `${portfolio.summary.winRate}%` },
   ];
@@ -23,9 +23,8 @@
   </div>
 </div>
 
-<div class="wrap account">
-  <aside class="account-nav">
-    <!-- <div class="avatar"></div> -->
+<div class="wrap with-sidebar">
+  <aside class="sidebar">
     <p class="account-name"><%= fullName %></p>
     <nav>
       <a href="#portfolio">Portfolio</a>
@@ -41,59 +40,11 @@
         <h2>Portfolio</h2>
       </div>
 
-      <div class="stats">
-        <% stats.forEach(stat => { %>
-          <div class="stat panel">
-            <span class="muted"><%= stat.label %></span>
-            <strong class="<%= stat.className || '' %>"><%= stat.value %></strong>
-          </div>
-        <% }); %>
-      </div>
+      <%- include('partials/stats', { stats }) %>
 
       <div id="value-chart" class="chart" data-points="<%= JSON.stringify(portfolio.valueHistory) %>"></div>
 
-      <div data-tabs>
-        <div class="tabs">
-          <% portfolio.tabs.forEach((tab, index) => { %>
-            <button class="tab" data-tab="<%= tab.id %>" aria-selected="<%= index === 0 %>">
-              <%= tab.name %> (<%= tab.positions.length %>)
-            </button>
-          <% }); %>
-        </div>
-
-        <% portfolio.tabs.forEach((tab, index) => { %>
-          <div data-panel="<%= tab.id %>" <%= index === 0 ? '' : 'hidden' %>>
-            <% if (tab.positions.length === 0) { %>
-              <p class="muted">Nothing here yet.</p>
-            <% } else { %>
-              <table class="table">
-                <thead>
-                  <tr>
-                    <th>Event</th>
-                    <th>Side</th>
-                    <th>Contracts</th>
-                    <th>Avg price</th>
-                    <th>Profit</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <% tab.positions.forEach(position => { %>
-                    <tr>
-                      <td><%= position.event %></td>
-                      <td><%= position.side %></td>
-                      <td><%= position.contracts %></td>
-                      <td><%= position.avgPriceCents %>¢</td>
-                      <td class="<%= signClass(position.profitCents) %>"><%= formatAmountCents(position.profitCents) %></td>
-                    </tr>
-                  <% }); %>
-                </tbody>
-              </table>
-            <% } %>
-          </div>
-        <% }); %>
-      </div>
-
-      <p class="muted chart-credit">Chart by <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView</a></p>
+      <%- include('partials/position-tabs', { tabs: portfolio.tabs }) %>
     </section>
 
     <section id="wallet" class="account-section">
@@ -101,7 +52,11 @@
         <h2>Wallet</h2>
         <span class="muted">Balance: <%= formatAmountCents(user.balance_cents) %></span>
       </div>
-
+      
+      <% if (locals.error) { %>
+        <p class="error" ><%= error %></p>
+      <% } %>
+      
       <div class="wallet-forms">
         <% walletForms.forEach(form => { %>
           <form class="panel form" action="/account/<%= form.action %>" method="POST">
@@ -128,7 +83,7 @@
           <tbody>
             <% transactions.forEach(transaction => { %>
               <tr>
-                <td><%= transaction.transaction_type %></td>
+                <td style="text-transform: capitalize;"><%= transaction.transaction_type %></td>
                 <td><%= formatAmountCents(transaction.amount_cents) %></td>
                 <td><%= formatAmountCents(transaction.balance_after_cents) %></td>
                 <td><%= new Date(transaction.created_at).toLocaleString() %></td>
