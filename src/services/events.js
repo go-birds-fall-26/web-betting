@@ -67,21 +67,24 @@ async function upsertEvent(event, client = pool) {
 // finds events that are final and still need to be settled
 async function getMarketsReadyForSettlement(client = pool) {
     const result = await client.query(`
-            SELECT
-                m.id AS market_id,
-                m.status AS market_status,
-                m.template,
-                m.params,
-                e.home_team_id,
-                e.away_team_id,
-                e.winner_team_id
-            FROM markets m
-            JOIN events e on e.id = m.event_id
-            WHERE e.status = 'final'
-                AND m.template = 'home_wins'
-                AND m.status IN ('open', 'closed')
-        `);
-    
+        SELECT
+            m.id AS market_id,
+            m.status AS market_status,
+            m.template,
+            m.params,
+            e.status AS event_status,
+            e.home_team_id,
+            e.away_team_id,
+            e.winner_team_id,
+            e.home_score,
+            e.away_score
+        FROM markets m
+        JOIN events e ON e.id = m.event_id
+        WHERE e.status = 'final'
+          AND m.template IN ('home_wins', 'team_points', 'game_total')
+          AND m.status IN ('open', 'closed')
+    `);
+
     return result.rows;
 }
 

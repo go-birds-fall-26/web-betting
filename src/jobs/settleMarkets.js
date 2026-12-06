@@ -3,7 +3,7 @@
 async function settleMarkets() {
     const { getMarketsReadyForSettlement } = require("../services/events");
     const {
-        getHomeWinResult,
+        getMarketOutcome,
         saveMarketOutcome,
         markMarketSettled
     } = require("../services/settlement");
@@ -16,7 +16,12 @@ async function settleMarkets() {
 
     for (const market of markets) {
         try {
-            const outcome = getHomeWinResult(market);
+            const outcome = getMarketOutcome(market);
+
+            if (outcome === null) {
+                console.log(`Market ${market.market_id} is not ready to settle`);
+                continue;
+            }
 
             const savedOutcome = await saveMarketOutcome(
                 market.market_id,

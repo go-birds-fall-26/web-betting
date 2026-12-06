@@ -1,4 +1,6 @@
 const pool = require("../db/pool");
+const { MarketTemplate } = require("./markets");
+const { getMarketStrategy } = require("../strategies/marketStrategies");
 
 // returns yes, no, or tie for "will the home team win?"
 // expects a final game, a null winner means it is a tie
@@ -16,6 +18,36 @@ function getHomeWinResult(market) {
     }
 
     throw new Error(`Unexpected winner for market ${market.market_id}`);
+}
+
+// determines a market's outcome using its template and stored event data
+// returns null when the market can't be resolved yet
+function getMarketOutcome(market) {
+    if (market.event_status !== "final") {
+        return null;
+    }
+
+    const event = {
+        status: market.event_status,
+        home_team_id: market.home_team_id,
+        away_team_id: market.away_team_id,
+        home_score: market.home_score,
+        away_score: market.away_score
+    };
+
+    const strategy = getMarketStrategy(market.template);
+
+    strategy.validateMarket(event, market);
+
+    if (market.template === MarketTemplate.HOME_WINS) {
+        return getHomeWinResult(market);
+    }
+
+    const gameResult = {
+        status: market.event_status
+    };
+
+    return strategy.determineOutcome(event, market, gameResult);
 }
 
 // closes the market, inserts an outcome if needed, and returns the stored result
@@ -73,4 +105,4 @@ async function markMarketSettled(marketId, client = pool) {
     }
 }
 
-module.exports = { getHomeWinResult, saveMarketOutcome, markMarketSettled };
+module.exports = { getHomeWinResult, getMarketOutcome, saveMarketOutcome, markMarketSettled };
