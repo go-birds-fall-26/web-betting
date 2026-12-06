@@ -2,14 +2,45 @@
 // where it will then settle the markets
 async function settleMarkets() {
     const { getMarketsReadyForSettlement } = require("../services/events");
+    const {
+        getHomeWinResult,
+        saveMarketOutcome,
+        markMarketSettled
+    } = require("../services/settlement");
+
+    const { payOutMarket } = require("../services/payouts");
 
     const markets = await getMarketsReadyForSettlement();
 
     console.log(`Found ${markets.length} markets awaiting settlement`)
 
     for (const market of markets) {
-        console.log("Settlement candidate:", market);
-    }
+        try {
+            const outcome = getHomeWinResult(market);
+
+            const savedOutcome = await saveMarketOutcome(
+                market.market_id,
+                outcome
+            );
+
+            const counts = await payOutMarket(
+                market.market_id,
+                savedOutcome
+            );
+
+            await markMarketSettled(market.market_id);
+
+            console.log(
+                `Settled market ${market.market_id}: ${savedOutcome}`,
+                counts
+            );
+        } catch (error) {
+            console.error(
+                `Failed to settle market ${market.market_id}:`,
+                error
+            );
+        }
+}
 }
 
 module.exports = { settleMarkets };

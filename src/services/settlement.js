@@ -1,4 +1,7 @@
-// "will the home team win?"
+const pool = require("../db/pool");
+
+// returns yes, no, or tie for "will the home team win?"
+// expects a final game, a null winner means it is a tie
 function getHomeWinResult(market) {
     if (market.winner_team_id === null) {
         return "tie";
@@ -14,3 +17,60 @@ function getHomeWinResult(market) {
 
     throw new Error(`Unexpected winner for market ${market.market_id}`);
 }
+
+// closes the market, inserts an outcome if needed, and returns the stored result
+async function saveMarketOutcome(marketId, outcome, client) {
+    
+    // updates market in MARKETS to closed, and returns the affected market's ID
+    const updated = await client.query(
+        `UPDATE markets
+         SET status = 'closed'
+         WHERE id = $1 AND status IN ('open', 'closed')
+         RETURNING id`,
+        [marketId]
+    );
+
+    if (updated.rowCount !== 1) {
+        throw new Error(`Market ${marketId} is missing or already settled`);
+    }
+
+    // inserts the market's result in markets_outcomes if an outcome doesn't already exist
+    await client.query(
+        `INSERT INTO markets_outcomes (market_id, result)
+         VALUES ($1, $2)
+         ON CONFLICT (market_id) DO NOTHING`,
+        [marketId, outcome]
+    );
+
+    const saved = await client.query(
+        `SELECT result
+         FROM markets_outcomes
+         WHERE market_id = $1`,
+        [marketId]
+    );
+
+    return saved.rows[0].result;
+}
+
+// marks the market settled only when no open bets remain.
+async function markMarketSettled(marketId, client = pool) {
+    const updated = await client.query(
+        `UPDATE markets
+         SET status = 'settled'
+         WHERE id = $1
+           AND status IN ('closed', 'settled')
+           AND NOT EXISTS (
+               SELECT 1
+               FROM bets
+               WHERE market_id = $1 AND status = 'open'
+           )
+         RETURNING id`,
+        [marketId]
+    );
+
+    if (updated.rowCount !== 1) {
+        throw new Error(`Market ${marketId} could not be marked settled`);
+    }
+}
+
+module.exports = { getHomeWinResult, saveMarketOutcome, markMarketSettled };

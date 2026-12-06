@@ -78,6 +78,7 @@ async function getMarketsReadyForSettlement(client = pool) {
             FROM markets m
             JOIN events e on e.id = m.event_id
             WHERE e.status = 'final'
+                AND m.template = 'home_wins'
                 AND m.status IN ('open', 'closed')
         `);
     
