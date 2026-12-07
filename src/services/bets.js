@@ -4,8 +4,6 @@ const TABS = [
     { id: "open", name: "Open", statuses: ["open"] },
     { id: "won", name: "Won", statuses: ["won"] },
     { id: "lost", name: "Lost", statuses: ["lost"] },
-    { id: "cashed-out", name: "Cashed out", statuses: ["cashed_out"] },
-    { id: "refunded", name: "Refunded", statuses: ["refunded"] },
 ];
 
 async function getUserBets(userId, client = pool) {
