@@ -62,6 +62,8 @@ function toGame(event) {
         id: event.id,
         marketId: event.market_id,
         status: getStatusLabel(event),
+        isOver: event.status === "final" || event.status === "cancelled",
+        score: event.status === "final" ? `${event.away_score}-${event.home_score}` : "",
         timeLabel: formatGameTime(event.start_time),
         away: toTeam(event, "away", awayChance),
         home: toTeam(event, "home", homeChance),

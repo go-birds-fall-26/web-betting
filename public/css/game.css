@@ -99,3 +99,8 @@
 .bet-slip .button {
   align-self: center;
 }
+
+.side:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

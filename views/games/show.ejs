@@ -1,4 +1,4 @@
-<%# game: { marketId, away, home, status, timeLabel }, markets: { teams: [{ team, question, side, cents }], others: [{ question, yes, no }] } %>
+<%# game: { marketId, away, home, status, isOver, score, timeLabel }, markets: { teams: [{ team, question, side, cents }], others: [{ question, yes, no }] } %>
 
 <link rel="stylesheet" href="/css/games.css">
 <link rel="stylesheet" href="/css/game.css">
@@ -6,7 +6,7 @@
 <div class="page-head">
   <div class="wrap">
     <h1><%= game.away.name %> at <%= game.home.name %></h1>
-    <p class="matchup-info"><%= game.status %> ・ <%= game.timeLabel %> ET</p>
+    <p class="matchup-info"><%= game.status %> <%= game.score %> ・ <%= game.timeLabel %> ET</p>
   </div>
 </div>
 
@@ -32,7 +32,7 @@
           <div class="team-bet">
             <%- include('../partials/team-row', { team }) %>
 
-            <button class="side" type="button" style="color: <%= team.color %>" data-market="<%= game.marketId %>" data-question="<%= question %>" data-side="<%= side %>" data-label="Yes" data-price="<%= cents %>">
+            <button class="side" type="button" style="color: <%= team.color %>" data-market="<%= game.marketId %>" <%= game.isOver ? 'disabled' : '' %> data-question="<%= question %>" data-side="<%= side %>" data-label="Yes" data-price="<%= cents %>">
               <%= team.abbreviation %> <%= cents %>&cent;
             </button>
           </div>
@@ -47,17 +47,17 @@
 
       <div class="markets-list">
         <% if (markets.others.length === 0) { %>
-          <p class="muted">No other markets yet. <a href="/markets/new">Create market</a></p>
+          <p class="muted">No other markets. <% if (!game.isOver) { %><a href="/markets/new">Create market</a><% } %></p>
         <% } else { %>
           <% markets.others.forEach(market => { %>
             <div class="market panel">
               <span><%= market.question %></span>
 
               <div class="market-sides">
-                <button class="side yes" type="button" data-market="<%= market.id %>" data-question="<%= market.question %>" data-side="yes" data-label="Yes" data-price="<%= market.yes %>">
+                <button class="side yes" type="button" <%= game.isOver ? 'disabled' : '' %> data-market="<%= market.id %>" data-question="<%= market.question %>" data-side="yes" data-label="Yes" data-price="<%= market.yes %>">
                   Yes <%= market.yes %>&cent;
                 </button>
-                <button class="side no" type="button" data-market="<%= market.id %>" data-question="<%= market.question %>" data-side="no" data-label="No" data-price="<%= market.no %>">
+                <button class="side no" type="button" <%= game.isOver ? 'disabled' : '' %> data-market="<%= market.id %>" data-question="<%= market.question %>" data-side="no" data-label="No" data-price="<%= market.no %>">
                   No <%= market.no %>&cent;
                 </button>
               </div>
@@ -73,7 +73,7 @@
     <form id="bet-slip" class="panel form">
       <h3>Place a bet</h3>
 
-      <p id="slip-empty" class="muted">Pick Yes or No on a market.</p>
+      <p id="slip-empty" class="muted"><%= game.isOver ? 'This game is over, betting is closed.' : 'Pick Yes or No on a market.' %></p>
 
       <div id="slip-fields" hidden>
         <p id="slip-question"></p>
