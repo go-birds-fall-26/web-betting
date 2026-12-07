@@ -1,6 +1,6 @@
 <%# team: { name, logo, color, chance } %>
 
-<div class="game-card-team">
+<div class="game-card-team <%= team.chance < 50 ? 'underdog' : '' %>">
   <img class="team-logo" src="<%= team.logo %>" alt="">
 
   <div class="team-info">

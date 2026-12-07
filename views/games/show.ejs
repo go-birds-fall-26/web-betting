@@ -32,7 +32,7 @@
           <div class="team-bet">
             <%- include('../partials/team-row', { team }) %>
 
-            <button class="side" type="button" style="color: <%= team.color %>" data-market="<%= game.marketId %>" <%= game.isOver ? 'disabled' : '' %> data-question="<%= question %>" data-side="<%= side %>" data-label="Yes" data-price="<%= cents %>">
+            <button class="side" type="button" style="--team-color: <%= team.color %>" data-market="<%= game.marketId %>" <%= game.isOver ? 'disabled' : '' %> data-question="<%= question %>" data-side="<%= side %>" data-label="Yes" data-price="<%= cents %>">
               <%= team.abbreviation %> <%= cents %>&cent;
             </button>
           </div>
