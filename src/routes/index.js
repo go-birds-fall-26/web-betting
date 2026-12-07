@@ -8,7 +8,7 @@ router.use("/", require("./auth"));
 router.use("/markets", require("./markets"));
 router.use("/games", require("./games"));
 
-if (process.env.NODE_ENV !== "prod") {
+if (process.env.NODE_ENV !== "production") {
   router.use("/test/espn", testEspnRouter);
 }
 

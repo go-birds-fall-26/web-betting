@@ -112,12 +112,6 @@ With `k = 10`:
 - Vanilla HTML, CSS, and client-side JavaScript. The course does not allow front-end frameworks like React, Angular, or Vue.
 - Deployed to the public internet (host chosen in week 11)
 
-Planned:
-
-- **Login:** the login form POSTs a JSON body; the server responds 200 on a match and 403 otherwise. Passwords are hashed with [argon2](https://www.npmjs.com/package/argon2) and never stored in plaintext. A logged-in user gets a cookie holding a token, and the server keeps issued tokens in a `token_store` table linked to `users`.
-- **Testing:** the real ESPN API is awkward to test against, so we'll save sample responses and serve them from a fake version of the API.
-- **Environments:** branch on `process.env.NODE_ENV === "prod"`, with a `package.json` script that sets `NODE_ENV` before starting.
-
 ## Contract
 
 The feature checklist we agreed on with our instructor. It's what the project is graded against, and it can still change.
