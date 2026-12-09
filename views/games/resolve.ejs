@@ -1,0 +1,24 @@
+<%# game: { id, away: { name }, home: { name }, status } %>
+
+<link rel="stylesheet" href="/css/auth.css">
+
+<div class="page-head">
+  <div class="wrap">
+    <h1>Resolve game</h1>
+  </div>
+</div>
+
+<div class="wrap auth">
+  <form class="panel form" action="/games/<%= game.id %>/resolve" method="POST">
+    <h3><%= game.away.name %> at <%= game.home.name %></h3>
+    <p class="muted"><%= game.status %></p>
+
+    <label for="away-score"><%= game.away.name %> score</label>
+    <input id="away-score" type="number" name="awayScore" min="0" step="1" required>
+
+    <label for="home-score"><%= game.home.name %> score</label>
+    <input id="home-score" type="number" name="homeScore" min="0" step="1" required>
+
+    <button class="button" type="submit">End game</button>
+  </form>
+</div>

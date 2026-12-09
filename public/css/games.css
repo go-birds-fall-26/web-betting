@@ -27,6 +27,22 @@
   flex-direction: column;
 }
 
+.game-card .underdog span {
+  color: var(--muted);
+}
+
+.game-card .underdog .progress {
+  opacity: 0.5;
+}
+
+.game-card .underdog .progress::-webkit-progress-value {
+  background: var(--muted);
+}
+
+.game-card .underdog .progress::-moz-progress-bar {
+  background: var(--muted);
+}
+
 /* team */
 
 .game-card-team {

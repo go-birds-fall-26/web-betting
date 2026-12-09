@@ -52,13 +52,31 @@ async function upsertEvent(event, client = pool) {
             home_team_id = EXCLUDED.home_team_id,
             away_team_id = EXCLUDED.away_team_id,
             start_time = EXCLUDED.start_time,
-            status = EXCLUDED.status,
-            home_score = EXCLUDED.home_score,
-            away_score = EXCLUDED.away_score,
-            winner_team_id = EXCLUDED.winner_team_id,
+            status = CASE WHEN events.status = 'final' THEN events.status ELSE EXCLUDED.status END,
+            home_score = CASE WHEN events.status = 'final' THEN events.home_score ELSE EXCLUDED.home_score END,
+            away_score = CASE WHEN events.status = 'final' THEN events.away_score ELSE EXCLUDED.away_score END,
+            winner_team_id = CASE WHEN events.status = 'final' THEN events.winner_team_id ELSE EXCLUDED.winner_team_id END,
             last_synced_at = NOW()
         RETURNING *`,
         values
+    );
+
+    return result.rows[0];
+}
+
+async function setGameResult(eventId, homeScore, awayScore, client = pool) {
+    let result = await client.query(
+        `UPDATE events
+         SET status = 'final',
+             home_score = $2::int,
+             away_score = $3::int,
+             winner_team_id = CASE
+                 WHEN $2::int > $3::int THEN home_team_id
+                 WHEN $3::int > $2::int THEN away_team_id
+             END
+         WHERE id = $1 AND status <> 'final'
+         RETURNING *`,
+        [eventId, homeScore, awayScore]
     );
 
     return result.rows[0];
@@ -92,5 +110,6 @@ module.exports = {
     getUpcomingEvents,
     getEventById,
     upsertEvent,
+    setGameResult,
     getMarketsReadyForSettlement
 };

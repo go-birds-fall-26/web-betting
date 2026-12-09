@@ -62,6 +62,8 @@ function toGame(event) {
         id: event.id,
         marketId: event.market_id,
         status: getStatusLabel(event),
+        isOver: event.status === "final" || event.status === "cancelled",
+        score: event.status === "final" ? `${event.away_score}-${event.home_score}` : "",
         timeLabel: formatGameTime(event.start_time),
         away: toTeam(event, "away", awayChance),
         home: toTeam(event, "home", homeChance),
@@ -92,6 +94,52 @@ async function getGame(id) {
     return event ? toGame(event) : null;
 }
 
+async function getPriceHistory(game, client = pool) {
+    if (!game.marketId) {
+        return [];
+    }
+
+    let market = await client.query("SELECT created_at FROM markets WHERE id = $1", [game.marketId]);
+
+    let bets = await client.query(
+        `SELECT created_at,
+                SUM(CASE WHEN side = 'yes' THEN quantity ELSE 0 END) OVER w AS yes_count,
+                SUM(CASE WHEN side = 'no' THEN quantity ELSE 0 END) OVER w AS no_count
+         FROM bets
+         WHERE market_id = $1
+         WINDOW w AS (ORDER BY created_at, id)
+         ORDER BY created_at, id`,
+        [game.marketId]
+    );
+
+    let points = [{ time: toSeconds(market.rows[0].created_at), value: getYesPriceCents(0, 0) }];
+
+    for (let bet of bets.rows) {
+        let point = {
+            time: toSeconds(bet.created_at),
+            value: getYesPriceCents(Number(bet.yes_count), Number(bet.no_count)),
+        };
+        let last = points[points.length - 1];
+
+        if (point.time === last.time) {
+            last.value = point.value;
+        } else {
+            points.push(point);
+        }
+    }
+
+    let now = toSeconds(new Date());
+    if (now > points[points.length - 1].time) {
+        points.push({ time: now, value: game.home.chance });
+    }
+
+    return points;
+}
+
+function toSeconds(date) {
+    return Math.floor(date.getTime() / 1000);
+}
+
 async function getGameMarkets(game, client = pool) {
     let othersResult = await client.query(
         `SELECT id, question, yes_count, no_count
@@ -115,4 +163,4 @@ async function getGameMarkets(game, client = pool) {
     };
 }
 
-module.exports = { getUpcomingWeeks, getGame, getGameMarkets };
+module.exports = { getUpcomingWeeks, getGame, getGameMarkets, getPriceHistory };
