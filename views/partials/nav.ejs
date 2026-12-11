@@ -3,7 +3,11 @@
     <div>
       <a href="/" class="site-name">Dalshi</a>
       <a href="/markets">Markets</a>
-      <a href="/account#portfolio">Portfolio</a>
+
+      <% if (isLoggedIn) { %>
+        <a href="/account#portfolio">Portfolio</a>
+      <% } %>
+      
     </div>
     <div>
       <% if (isLoggedIn) { %>
