@@ -19,6 +19,7 @@ npm run seed:reset     # reset & seed db
 npm run dev            # dev mode (live-reloads server using nodemon)
 npm run dev:stripe     # dev mode plus the Stripe CLI webhook listener
 npm run start          # run without nodemon
+node src/test/settlementScenarios.js   # check over/under settlement against saved scenarios
 ```
 
 Stripe deposits are optional. See the [Stripe Setup Guide](docs/STRIPE.md) for setup and the test card to use.

@@ -45,5 +45,107 @@
         "winnerTeamId": null
       }
     }
+  ],
+  "over-under": [
+    {
+      "gameId": "1",
+      "description": "Team points over: away team scores 31, over 20.5",
+      "fixture": "test/mocks/espn/summary/1.json",
+      "market": {
+        "template": "team_points",
+        "params": {
+          "teamId": "21",
+          "threshold": 20.5
+        }
+      },
+      "expectedOutcome": "yes"
+    },
+    {
+      "gameId": "1",
+      "description": "Team points under: home team scores 17, over 20.5",
+      "fixture": "test/mocks/espn/summary/1.json",
+      "market": {
+        "template": "team_points",
+        "params": {
+          "teamId": "6",
+          "threshold": 20.5
+        }
+      },
+      "expectedOutcome": "no"
+    },
+    {
+      "gameId": "1",
+      "description": "Team points lands exactly on the number: home team scores 17, over 17",
+      "fixture": "test/mocks/espn/summary/1.json",
+      "market": {
+        "template": "team_points",
+        "params": {
+          "teamId": "6",
+          "threshold": 17
+        }
+      },
+      "expectedOutcome": "tie"
+    },
+    {
+      "gameId": "2",
+      "description": "Game total over: 82 total points, over 80.5",
+      "fixture": "test/mocks/espn/summary/2.json",
+      "market": {
+        "template": "game_total",
+        "params": {
+          "threshold": 80.5
+        }
+      },
+      "expectedOutcome": "yes"
+    },
+    {
+      "gameId": "1",
+      "description": "Game total under: 48 total points, over 50.5",
+      "fixture": "test/mocks/espn/summary/1.json",
+      "market": {
+        "template": "game_total",
+        "params": {
+          "threshold": 50.5
+        }
+      },
+      "expectedOutcome": "no"
+    },
+    {
+      "gameId": "1",
+      "description": "Game total lands exactly on the number: 48 total points, over 48",
+      "fixture": "test/mocks/espn/summary/1.json",
+      "market": {
+        "template": "game_total",
+        "params": {
+          "threshold": 48
+        }
+      },
+      "expectedOutcome": "tie"
+    },
+    {
+      "gameId": "3",
+      "description": "Game total over in a tied game: 134 total points, over 100.5",
+      "fixture": "test/mocks/espn/summary/3.json",
+      "market": {
+        "template": "game_total",
+        "params": {
+          "threshold": 100.5
+        }
+      },
+      "expectedOutcome": "yes"
+    },
+    {
+      "gameId": "5",
+      "description": "Game in progress: no outcome yet",
+      "fixture": "test/mocks/espn/summary/5.json",
+      "market": {
+        "template": "team_points",
+        "params": {
+          "teamId": "6",
+          "threshold": 10.5
+        }
+      },
+      "expectedOutcome": null
+    }
   ]
 }
