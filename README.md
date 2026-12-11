@@ -4,9 +4,7 @@ CS 375 Group Project | Fall '26
 
 A mock prediction market for NFL games, in the spirit of [Kalshi](https://kalshi.com). Users sign up, load their account with fake money, and buy Yes or No contracts on questions about real NFL games (for example, "Team X wins game Y"). When the real game finishes, the app checks the result against ESPN's data and settles every bet. No real money is ever involved.
 
-> **Status:** in development. Wallet balances, Stripe test deposits, the ESPN settlement check, and the games/markets/bets data model are in. The Markets page's game and team dropdowns are in. Bet placement, pricing, and login are in progress. See [docs/MARKETS.md](docs/MARKETS.md) for the Markets page plan.
->
-> **Deadlines:** every [contract](#contract) feature done by **Sat Dec 5, 11:59 PM**. Finals week is buffer only: polish done by **Thu Dec 10**, demo in our final exam slot on **Fri Dec 11** (morning). See the [roadmap](docs/ROADMAP.md) for who's doing what each week.
+> **Status:** Has been officially deployed here: https://web-betting.onrender.com/
 
 ## Getting started
 
@@ -117,25 +115,18 @@ With `k = 10`:
 
 The feature checklist we agreed on with our instructor. It's what the project is graded against, and it can still change.
 
-- [ ] Deployment
-- [ ] User accounts
-- [ ] Users can create bets, select from hardcoded set of events (e.g. player X gets Y touchdowns in game Z)
-  - [ ] Events should be verifiable automatically via some sports API
-  - [ ] Can create more sophisticated events (e.g. between 5-9 touchdowns)
-  - [ ] Some way of calculating price (ala prediction markets, based on other peoples' bets) or calculating odds (ala some formula)
-  - [ ] Some way of knowing when bet is over and awarding winners
+- [x] Deployment
+- [x] User accounts
+- [x] Users can create bets, select from hardcoded set of events (e.g. player X gets Y touchdowns in game Z)
+  - [x] Events should be verifiable automatically via some sports API
+  - [x] Can create more sophisticated events (e.g. between 5-9 touchdowns)
+  - [x] Some way of calculating price (ala prediction markets, based on other peoples' bets) or calculating odds (ala some formula)
+  - [x] Some way of knowing when bet is over and awarding winners
 - [x] Users can add $ to account which is spent when they place bets and deposited into when they win, uses Stripe API
 - [ ] Users can search for bets, and see all bets they've created/placed/won/lost
 - [x] LLM: Minimal LLM usage, mainly on planning/debugging, line-by-line codegen/autocomplete but not generating a whole file, test generation
 
 We plan to meet "more sophisticated events" with over/under bets on team points and player stats (see [What it does](#what-it-does)).
-
-## Open questions
-
-The team is still deciding the following. Treat them as unresolved, not as assumptions to build on.
-
-- **Player storage:** where player data lives in the database (see [docs/MARKETS.md](docs/MARKETS.md)). Settled as part of the work that stores team leaders.
-- **Hosting:** which provider we deploy to. Decided in week 11 (Nov 29 – Dec 5).
 
 ## Stretch goals
 
